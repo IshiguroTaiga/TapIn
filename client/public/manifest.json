@@ -1,11 +1,12 @@
 {
-  "short_name": "TapIn",
-  "name": "TapIn - Geofencing Attendance & Spoof Detection",
+  "short_name": "TapIn MMSU",
+  "name": "TapIn · MMSU Event Attendance",
   "icons": [
     {
       "src": "pwa-192x192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
       "src": "pwa-512x512.png",
@@ -15,9 +16,10 @@
     }
   ],
   "start_url": "/",
-  "background_color": "#0f172a",
-  "theme_color": "#4f46e5",
+  "scope": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#0c4b05",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "description": "Geofencing-based real-time university attendance system with GPS spoofing detection module."
+  "description": "Mariano Marcos State University event attendance. Time in and time out using your phone's location."
 }

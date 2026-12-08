@@ -3,21 +3,35 @@ import axios from 'axios';
 
 const AuthContext = createContext();
 
+// Attach the admin token to every request. Registered at module load (not in an
+// effect) so pages opened directly by URL, e.g. /admin/reviews, already send the
+// token on their very first request. Child effects run before this provider's effects.
+axios.interceptors.request.use((config) => {
+  try {
+    const storedToken = localStorage.getItem('tapin_token');
+    if (storedToken) {
+      config.headers.Authorization = `Bearer ${storedToken}`;
+    }
+  } catch {
+    /* storage blocked */
+  }
+  return config;
+}, (error) => Promise.reject(error));
+
+function readStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem('tapin_user') || 'null');
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(localStorage.getItem('tapin_token') || null);
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem('tapin_user') || 'null'));
+  const [user, setUser] = useState(readStoredUser);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Request Interceptor: Attach Authorization header to all requests dynamically
-    const reqInterceptor = axios.interceptors.request.use((config) => {
-      const storedToken = localStorage.getItem('tapin_token');
-      if (storedToken) {
-        config.headers.Authorization = `Bearer ${storedToken}`;
-      }
-      return config;
-    }, (error) => Promise.reject(error));
-
     // Response Interceptor: Automatically clear expired token on 401
     const resInterceptor = axios.interceptors.response.use(
       (response) => response,
@@ -30,7 +44,6 @@ export function AuthProvider({ children }) {
     );
 
     return () => {
-      axios.interceptors.request.eject(reqInterceptor);
       axios.interceptors.response.eject(resInterceptor);
     };
   }, []);

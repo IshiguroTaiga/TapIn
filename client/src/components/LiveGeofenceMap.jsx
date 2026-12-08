@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { addBaseLayers } from '../lib/mapLayers';
 
 function normalizePolygon(poly) {
   if (!poly) return [];
@@ -51,7 +52,8 @@ export default function LiveGeofenceMap({
   inRange,
   studentsList = [],
   activeCheckpoint = null,
-  height = '240px'
+  height = '240px',
+  showCorners = true
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -74,14 +76,9 @@ export default function LiveGeofenceMap({
         center: [defaultLat, defaultLng],
         zoom: 16,
         zoomControl: true,
-        attributionControl: false
+        attributionControl: true
       });
-
-      // Dark CartoDB Map Tiles
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 19
-      }).addTo(map);
+      addBaseLayers(map, { defaultLayer: 'satellite' });
 
       vertexMarkersGroupRef.current = L.layerGroup().addTo(map);
       checkpointLayersGroupRef.current = L.layerGroup().addTo(map);
@@ -122,10 +119,10 @@ export default function LiveGeofenceMap({
       html: `<div style="
         width: 26px; 
         height: 26px; 
-        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%); 
+        background: linear-gradient(135deg, #ffd040 0%, #ffb800 50%, #d99c00 100%); 
         border: 2.5px solid #ffffff; 
         border-radius: 50%; 
-        box-shadow: 0 0 16px rgba(245, 158, 11, 0.95);
+        box-shadow: 0 0 16px rgba(0, 0, 0, 0.35);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -154,8 +151,8 @@ export default function LiveGeofenceMap({
     // Render Exact Polygon Geofence Shape
     if (!eventPolygonRef.current) {
       eventPolygonRef.current = L.polygon(polygonCoords, {
-        color: '#818cf8',
-        fillColor: '#6366f1',
+        color: '#ffb800',
+        fillColor: '#2d8a24',
         fillOpacity: 0.22,
         weight: 3,
         dashArray: '6, 6'
@@ -165,17 +162,17 @@ export default function LiveGeofenceMap({
     }
 
     // Draw distinct corner node dots on every vertex of the polygon
-    if (vertexMarkersGroupRef.current) {
+    if (vertexMarkersGroupRef.current && showCorners) {
       polygonCoords.forEach((pt, idx) => {
         const cornerDotIcon = L.divIcon({
           className: 'corner-node',
           html: `<div style="
             width: 14px; 
             height: 14px; 
-            background: #818cf8; 
+            background: #1c7015; 
             border: 2px solid #ffffff; 
             border-radius: 50%; 
-            box-shadow: 0 0 8px rgba(99, 102, 241, 0.9);
+            box-shadow: 0 0 8px rgba(28, 112, 21, 0.9);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -241,13 +238,18 @@ export default function LiveGeofenceMap({
       });
     }
 
-    if (!studentCoords && eventPolygonRef.current) {
+    if (eventPolygonRef.current) {
       try {
-        const polyBounds = eventPolygonRef.current.getBounds();
+        const own = eventPolygonRef.current.getBounds();
+        // copy: getBounds() returns the polygon's internal object
+        const polyBounds = L.latLngBounds(own.getSouthWest(), own.getNorthEast());
+        if (studentCoords) polyBounds.extend([studentCoords.lat, studentCoords.lng]);
         if (polyBounds.isValid()) {
-          map.fitBounds(polyBounds.pad(0.35));
+          map.fitBounds(polyBounds.pad(studentCoords ? 0.3 : 0.35));
         }
-      } catch (e) {}
+      } catch {
+        /* ignore invalid bounds */
+      }
     }
   }, [event?.id, event?.center_lat, event?.center_lng, JSON.stringify(event?.polygon_coordinates), JSON.stringify(event?.checkpoints), activeCheckpoint?.id]);
 
@@ -264,7 +266,7 @@ export default function LiveGeofenceMap({
       background: ${isInside ? '#10b981' : '#f59e0b'}; 
       border: 3px solid #ffffff; 
       border-radius: 50%; 
-      box-shadow: 0 0 16px ${isInside ? 'rgba(16, 185, 129, 0.95)' : 'rgba(245, 158, 11, 0.95)'};
+      box-shadow: 0 0 16px ${isInside ? 'rgba(16, 185, 129, 0.95)' : 'rgba(0, 0, 0, 0.35)'};
       display: flex;
       align-items: center;
       justify-content: center;
@@ -343,7 +345,7 @@ export default function LiveGeofenceMap({
     <div
       ref={mapContainerRef}
       style={{ height, width: '100%' }}
-      className="rounded-xl overflow-hidden border border-slate-800 relative z-0 shadow-inner"
+      className="rounded-xl overflow-hidden border border-gray-200 relative z-0 shadow-inner"
     />
   );
 }

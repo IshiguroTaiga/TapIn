@@ -358,15 +358,15 @@ export default function EventManagement() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-indigo-400" />
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
+            <Calendar className="w-6 h-6 text-brand-700" />
             Event Geofence & Checkpoint Management
           </h1>
-          <p className="text-xs text-slate-400">Configure exact polygon geofences, up to 3 nested checkpoints, and anti-collusion task pools.</p>
+          <p className="text-xs text-gray-600">Configure exact polygon geofences, up to 3 nested checkpoints, and anti-collusion task pools.</p>
         </div>
         <button
           onClick={handleOpenCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition-all cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs shadow-lg shadow-brand-600/15 flex items-center gap-2 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Create New Event</span>
@@ -375,11 +375,11 @@ export default function EventManagement() {
 
       {/* Events Grid */}
       {loading ? (
-        <div className="text-center py-12 text-slate-400 text-sm animate-pulse">Loading university events...</div>
+        <div className="text-center py-12 text-gray-600 text-sm animate-pulse">Loading university events...</div>
       ) : events.length === 0 ? (
-        <div className="glass-card rounded-2xl p-12 text-center text-slate-400 space-y-3">
-          <Calendar className="w-12 h-12 text-slate-600 mx-auto" />
-          <h3 className="text-base font-bold text-white">No Events Configured Yet</h3>
+        <div className="glass-card rounded-2xl p-12 text-center text-gray-600 space-y-3">
+          <Calendar className="w-12 h-12 text-gray-500 mx-auto" />
+          <h3 className="text-base font-bold text-gray-900">No Events Configured Yet</h3>
           <p className="text-xs max-w-sm mx-auto">Create an event to start monitoring student attendance with exact polygon geofences and checkpoints.</p>
         </div>
       ) : (
@@ -388,48 +388,48 @@ export default function EventManagement() {
             const numCheckpoints = (event.checkpoints || []).length;
 
             return (
-              <div key={event.id} className="glass-card rounded-2xl p-5 border border-slate-800 space-y-4 hover:border-slate-700 transition-all flex flex-col justify-between">
+              <div key={event.id} className="glass-card rounded-2xl p-5 border border-gray-200 space-y-4 hover:border-gray-300 transition-all flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                      event.status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-800 text-slate-400'
+                      event.status === 'active' ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' : 'bg-gray-100 text-gray-600'
                     }`}>
                       {event.status}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-500">ID #{event.id}</span>
+                    <span className="text-[10px] font-mono text-gray-500">ID #{event.id}</span>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-white">{event.name}</h3>
-                    <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">{event.description || 'No description provided.'}</p>
+                    <h3 className="text-base font-bold text-gray-900">{event.name}</h3>
+                    <p className="text-xs text-gray-600 line-clamp-2 mt-0.5">{event.description || 'No description provided.'}</p>
                   </div>
 
-                  <div className="space-y-1.5 text-xs text-slate-300 pt-2 border-t border-slate-800/80">
+                  <div className="space-y-1.5 text-xs text-gray-700 pt-2 border-t border-gray-200">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Geofence:</span>
-                      <span className="font-semibold text-indigo-400">
+                      <span className="text-gray-500">Geofence:</span>
+                      <span className="font-semibold text-brand-700">
                         {event.polygon_coordinates?.length >= 3 ? `Polygon (${event.polygon_coordinates.length} Nodes)` : `${event.radius_m}m Circle`}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Checkpoints:</span>
-                      <span className="font-semibold text-cyan-400">{numCheckpoints} Stations</span>
+                      <span className="text-gray-500">Checkpoints:</span>
+                      <span className="font-semibold text-cyan-700">{numCheckpoints} Stations</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Target College:</span>
-                      <span className="font-semibold text-purple-400 truncate max-w-[140px]">{event.college_filter}</span>
+                      <span className="text-gray-500">Target College:</span>
+                      <span className="font-semibold text-gold-700 truncate max-w-[140px]">{event.college_filter}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Grace Period:</span>
-                      <span className="font-semibold text-amber-400">{event.grace_minutes} mins</span>
+                      <span className="text-gray-500">Grace Period:</span>
+                      <span className="font-semibold text-amber-700">{event.grace_minutes} mins</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-gray-200 flex items-center justify-between gap-2">
                   <button
                     onClick={() => handleOpenCheckpointsModal(event)}
-                    className="flex-1 py-2 px-3 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span>Checkpoints & Tasks ({numCheckpoints})</span>
@@ -437,7 +437,7 @@ export default function EventManagement() {
 
                   <button
                     onClick={() => handleOpenEditModal(event)}
-                    className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-300 transition-colors cursor-pointer"
                     title="Edit Event"
                   >
                     <Edit2 className="w-4 h-4" />
@@ -445,7 +445,7 @@ export default function EventManagement() {
 
                   <button
                     onClick={() => handleDelete(event.id)}
-                    className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 border border-rose-500/20 transition-colors cursor-pointer"
                     title="Delete Event"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -459,29 +459,29 @@ export default function EventManagement() {
 
       {/* Interactive Checkpoints & Task Pools Configuration Modal */}
       {showCheckpointsModal && activeCheckpointEvent && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
           <div className="glass-card max-w-4xl w-full rounded-2xl p-4 sm:p-6 border border-cyan-500/40 space-y-5 my-auto animate-in fade-in zoom-in-95 max-h-[92vh] overflow-y-auto">
             
             {/* Modal Header */}
-            <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-gray-200 pb-3">
               <div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/10 text-cyan-700 border border-cyan-500/20">
                   INTERACTIVE CHECKPOINT STATION & TASK POOL MANAGER
                 </span>
-                <h2 className="text-lg font-bold text-white mt-1">Checkpoints: {activeCheckpointEvent.name}</h2>
-                <p className="text-xs text-slate-400">Click anywhere on the map inside the venue polygon to place station nodes, or select a station to configure its tasks.</p>
+                <h2 className="text-lg font-bold text-gray-900 mt-1">Checkpoints: {activeCheckpointEvent.name}</h2>
+                <p className="text-xs text-gray-600">Click anywhere on the map inside the venue polygon to place station nodes, or select a station to configure its tasks.</p>
               </div>
 
               <button
                 onClick={() => setShowCheckpointsModal(false)}
-                className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-gray-50 text-gray-600 hover:text-gray-900 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {checkpointError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{checkpointError}</span>
               </div>
@@ -498,14 +498,14 @@ export default function EventManagement() {
             />
 
             {/* Station Selection Tabs */}
-            <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2 flex-wrap">
+            <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-2 flex-wrap">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1 flex items-center gap-1">
-                  <Target className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-xs font-bold text-gray-600 uppercase tracking-wider mr-1 flex items-center gap-1">
+                  <Target className="w-3.5 h-3.5 text-cyan-700" />
                   Stations:
                 </span>
                 {checkpointsList.length === 0 ? (
-                  <span className="text-xs text-slate-500 italic">No stations placed yet. Click the map above to drop a station.</span>
+                  <span className="text-xs text-gray-500 italic">No stations placed yet. Click the map above to drop a station.</span>
                 ) : (
                   checkpointsList.map((cp, idx) => (
                     <button
@@ -514,11 +514,11 @@ export default function EventManagement() {
                       onClick={() => setSelectedCheckpointIndex(idx)}
                       className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
                         selectedCheckpointIndex === idx
-                          ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 border border-cyan-400'
-                          : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                          ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/15 border border-cyan-500'
+                          : 'bg-gray-50 text-gray-600 hover:text-gray-900 border border-gray-200'
                       }`}
                     >
-                      <span className="w-4 h-4 rounded-full bg-slate-950/60 flex items-center justify-center text-[10px]">
+                      <span className="w-4 h-4 rounded-full bg-gray-100 flex items-center justify-center text-[10px]">
                         C{idx + 1}
                       </span>
                       <span>{cp.name || `Station #${idx + 1}`}</span>
@@ -532,7 +532,7 @@ export default function EventManagement() {
                 <button
                   type="button"
                   onClick={handleAddCheckpoint}
-                  className="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  className="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-700 border border-cyan-500/30 text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Station (+1)</span>
@@ -542,24 +542,24 @@ export default function EventManagement() {
 
             {/* Selected Station Configuration & Task Pool Card */}
             {selectedCheckpoint && (
-              <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4 text-xs animate-in fade-in">
+              <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-4 text-xs animate-in fade-in">
                 
                 {/* Station Parameters */}
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                   <div className="sm:col-span-2">
-                    <label className="text-[10px] text-slate-400 block font-bold uppercase mb-1">Station Name</label>
+                    <label className="text-[10px] text-gray-600 block font-bold uppercase mb-1">Station Name</label>
                     <input
                       type="text"
                       value={selectedCheckpoint.name || ''}
                       onChange={(e) => handleUpdateSelectedCheckpoint('name', e.target.value)}
                       placeholder="e.g. Registration Booth / Hall Entrance"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-semibold"
+                      className="w-full px-3 py-2 rounded-xl bg-gray-100 border border-gray-300 text-xs text-gray-900 font-semibold"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-400 block font-bold uppercase mb-1">
-                      Catchment Radius: <span className="text-cyan-400 font-mono">{selectedCheckpoint.radius_m || 20}m</span>
+                    <label className="text-[10px] text-gray-600 block font-bold uppercase mb-1">
+                      Catchment Radius: <span className="text-cyan-700 font-mono">{selectedCheckpoint.radius_m || 20}m</span>
                     </label>
                     <input
                       type="range"
@@ -575,7 +575,7 @@ export default function EventManagement() {
                   <button
                     type="button"
                     onClick={() => handleRemoveCheckpoint(selectedCheckpointIndex)}
-                    className="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 border border-rose-500/20 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Station</span>
@@ -583,30 +583,30 @@ export default function EventManagement() {
                 </div>
 
                 {/* Tasks in this Station Pool */}
-                <div className="space-y-2 pt-2 border-t border-slate-800">
+                <div className="space-y-2 pt-2 border-t border-gray-200">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-white flex items-center gap-1.5">
-                      <ListTodo className="w-4 h-4 text-cyan-400" />
+                    <span className="font-bold text-gray-900 flex items-center gap-1.5">
+                      <ListTodo className="w-4 h-4 text-cyan-700" />
                       Task Pool for {selectedCheckpoint.name || `Station #${selectedCheckpointIndex + 1}`} ({(selectedCheckpoint.tasks || []).length} Tasks)
                     </span>
                   </div>
 
                   {(selectedCheckpoint.tasks || []).length === 0 ? (
-                    <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-slate-500 italic">
+                    <div className="p-4 rounded-xl bg-gray-100 border border-gray-200 text-center text-gray-500 italic">
                       No tasks added to this checkpoint station pool yet. Use the form below to add a photo or text task.
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {selectedCheckpoint.tasks.map((task, taskIdx) => (
-                        <div key={task.id || taskIdx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-2">
+                        <div key={task.id || taskIdx} className="p-3 rounded-xl bg-gray-100 border border-gray-200 flex items-start justify-between gap-2">
                           <div className="flex items-start gap-2.5">
-                            <div className="p-1.5 rounded-lg bg-slate-900 text-cyan-400 border border-slate-800 shrink-0 mt-0.5">
-                              {task.task_type === 'photo' ? <Camera className="w-4 h-4" /> : <FileText className="w-4 h-4 text-purple-400" />}
+                            <div className="p-1.5 rounded-lg bg-gray-50 text-cyan-700 border border-gray-200 shrink-0 mt-0.5">
+                              {task.task_type === 'photo' ? <Camera className="w-4 h-4" /> : <FileText className="w-4 h-4 text-gold-700" />}
                             </div>
                             <div>
-                              <strong className="text-white block font-bold text-xs">{task.title}</strong>
-                              <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{task.description}</p>
-                              <span className="inline-block mt-1 px-2 py-0.5 rounded bg-slate-900 text-[10px] text-slate-400 font-mono">
+                              <strong className="text-gray-900 block font-bold text-xs">{task.title}</strong>
+                              <p className="text-[11px] text-gray-600 line-clamp-2 mt-0.5">{task.description}</p>
+                              <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gray-50 text-[10px] text-gray-600 font-mono">
                                 {task.task_type === 'photo' ? '📷 EXIF + Perceptual Hash' : '📝 Short Answer'}
                               </span>
                             </div>
@@ -615,7 +615,7 @@ export default function EventManagement() {
                           <button
                             type="button"
                             onClick={() => handleDeleteTask(task.id, taskIdx)}
-                            className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/20 cursor-pointer transition-colors"
+                            className="p-1.5 rounded-lg text-rose-700 hover:bg-rose-500/20 cursor-pointer transition-colors"
                             title="Delete Task"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -627,19 +627,19 @@ export default function EventManagement() {
                 </div>
 
                 {/* Inline Add Task Form */}
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-cyan-500/20 space-y-3">
-                  <span className="font-bold text-cyan-300 flex items-center gap-1.5 text-xs">
+                <div className="p-3.5 rounded-xl bg-gray-100 border border-cyan-500/20 space-y-3">
+                  <span className="font-bold text-cyan-700 flex items-center gap-1.5 text-xs">
                     <Plus className="w-3.5 h-3.5" />
                     Append New Task to this Station Pool:
                   </span>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
-                      <label className="text-[10px] text-slate-400 block mb-0.5 font-semibold">Task Type</label>
+                      <label className="text-[10px] text-gray-600 block mb-0.5 font-semibold">Task Type</label>
                       <select
                         value={newTaskType}
                         onChange={(e) => setNewTaskType(e.target.value)}
-                        className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                        className="w-full px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-300 text-xs text-gray-900"
                       >
                         <option value="photo">Photo Upload (EXIF + dHash Duplicate Check)</option>
                         <option value="text">Short Text / Code Answer</option>
@@ -647,25 +647,25 @@ export default function EventManagement() {
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="text-[10px] text-slate-400 block mb-0.5 font-semibold">Task Title</label>
+                      <label className="text-[10px] text-gray-600 block mb-0.5 font-semibold">Task Title</label>
                       <input
                         type="text"
                         value={newTaskTitle}
                         onChange={(e) => setNewTaskTitle(e.target.value)}
                         placeholder="e.g. Capture Registration Stage Banner"
-                        className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                        className="w-full px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-300 text-xs text-gray-900"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-400 block mb-0.5 font-semibold">Task Prompt / Verification Description</label>
+                    <label className="text-[10px] text-gray-600 block mb-0.5 font-semibold">Task Prompt / Verification Description</label>
                     <input
                       type="text"
                       value={newTaskDesc}
                       onChange={(e) => setNewTaskDesc(e.target.value)}
                       placeholder="e.g. Take a live photo showing the official banner at Station #1 to prove physical arrival."
-                      className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                      className="w-full px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-300 text-xs text-gray-900"
                     />
                   </div>
 
@@ -673,7 +673,7 @@ export default function EventManagement() {
                     type="button"
                     onClick={handleAddTaskToSelectedCheckpoint}
                     disabled={addingTask}
-                    className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-600/30 transition-all cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-cyan-600/15 transition-all cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{addingTask ? 'Saving Task...' : 'Add Task to Pool'}</span>
@@ -684,62 +684,62 @@ export default function EventManagement() {
             )}
 
             {/* Anti-Collusion Distribution Rules */}
-            <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs">
-              <h3 className="font-bold text-white flex items-center gap-1.5">
-                <Shuffle className="w-4 h-4 text-cyan-400" />
+            <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2 text-xs">
+              <h3 className="font-bold text-gray-900 flex items-center gap-1.5">
+                <Shuffle className="w-4 h-4 text-cyan-700" />
                 Anti-Collusion Task Distribution Settings
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-lg bg-gray-100 border border-gray-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={allowDuplicateTasks}
                     onChange={(e) => setAllowDuplicateTasks(e.target.checked)}
-                    className="rounded border-slate-700 text-cyan-600 focus:ring-cyan-500"
+                    className="rounded border-gray-300 text-cyan-700 focus:ring-cyan-500"
                   />
                   <div>
-                    <span className="font-semibold text-white block">Allow Duplicate Tasks</span>
-                    <span className="text-[10px] text-slate-400">Permit duplicate assignments</span>
+                    <span className="font-semibold text-gray-900 block">Allow Duplicate Tasks</span>
+                    <span className="text-[10px] text-gray-600">Permit duplicate assignments</span>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer">
+                <label className="flex items-center gap-2 p-2.5 rounded-lg bg-gray-100 border border-gray-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={randomizeTasks}
                     onChange={(e) => setRandomizeTasks(e.target.checked)}
-                    className="rounded border-slate-700 text-cyan-600 focus:ring-cyan-500"
+                    className="rounded border-gray-300 text-cyan-700 focus:ring-cyan-500"
                   />
                   <div>
-                    <span className="font-semibold text-white block">Randomize Tasks</span>
-                    <span className="text-[10px] text-slate-400">Random vs round-robin</span>
+                    <span className="font-semibold text-gray-900 block">Randomize Tasks</span>
+                    <span className="text-[10px] text-gray-600">Random vs round-robin</span>
                   </div>
                 </label>
 
-                <div className="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 space-y-1">
-                  <span className="font-semibold text-white block">Collision Window</span>
+                <div className="p-2.5 rounded-lg bg-gray-100 border border-gray-200 space-y-1">
+                  <span className="font-semibold text-gray-900 block">Collision Window</span>
                   <div className="flex items-center gap-1.5">
                     <input
                       type="number"
                       value={taskCollisionWindowMinutes}
                       onChange={(e) => setTaskCollisionWindowMinutes(e.target.value)}
-                      className="w-16 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-white"
+                      className="w-16 px-2 py-1 rounded bg-gray-50 border border-gray-300 text-xs font-mono text-gray-900"
                       min={1}
                       max={60}
                     />
-                    <span className="text-[10px] text-slate-400">minutes</span>
+                    <span className="text-[10px] text-gray-600">minutes</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Modal Action Buttons */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-200">
               <button
                 type="button"
                 onClick={() => setShowCheckpointsModal(false)}
-                className="px-4 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-gray-50 text-gray-600 hover:text-gray-900 text-xs font-bold cursor-pointer"
               >
                 Close
               </button>
@@ -747,7 +747,7 @@ export default function EventManagement() {
                 type="button"
                 onClick={handleSaveCheckpoints}
                 disabled={savingCheckpoints}
-                className="px-6 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-cyan-600/30 cursor-pointer transition-all"
+                className="px-6 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-cyan-600/15 cursor-pointer transition-all"
               >
                 <Save className="w-4 h-4" />
                 <span>{savingCheckpoints ? 'Validating & Saving...' : 'Save Checkpoints & Task Pools'}</span>
@@ -760,18 +760,18 @@ export default function EventManagement() {
 
       {/* Main Event Create/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="glass-card max-w-4xl w-full rounded-2xl p-4 sm:p-6 border border-indigo-500/40 space-y-6 my-auto animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="glass-card max-w-4xl w-full rounded-2xl p-4 sm:p-6 border border-brand-500/40 space-y-6 my-auto animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-xl font-bold text-white tracking-tight">
+                <h2 className="text-xl font-bold text-gray-900 tracking-tight">
                   {editingEvent ? 'Edit University Event' : 'Create New University Event'}
                 </h2>
-                <p className="text-xs text-slate-400">Specify exact polygon geofence vertices, college filters, and attendance windows.</p>
+                <p className="text-xs text-gray-600">Specify exact polygon geofence vertices, college filters, and attendance windows.</p>
               </div>
               <button
                 onClick={() => setShowModal(false)}
-                className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-gray-50 text-gray-600 hover:text-gray-900 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -780,43 +780,43 @@ export default function EventManagement() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="text-xs font-medium text-slate-300 block mb-1">Event Name</label>
+                  <label className="text-xs font-medium text-gray-700 block mb-1">Event Name</label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. University Convocation 2026"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-xs font-semibold text-gray-900 focus:outline-none focus:border-brand-500"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">Event ID # (Optional)</label>
+                  <label className="text-xs font-medium text-gray-700 block mb-1">Event ID # (Optional)</label>
                   <input
                     type="number"
                     value={customEventId}
                     onChange={(e) => setCustomEventId(e.target.value)}
                     placeholder="Auto ID"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-xs font-mono text-gray-900 focus:outline-none focus:border-brand-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-slate-300 block mb-1">Description</label>
+                <label className="text-xs font-medium text-gray-700 block mb-1">Description</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={2}
                   placeholder="Official event agenda or remarks"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-brand-500"
                 />
               </div>
 
               {/* Interactive Polygon Geofence Editor */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-indigo-400" />
+                <label className="text-xs font-bold text-brand-700 flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-brand-700" />
                   <span>Interactive Venue Polygon Perimeter Tracing</span>
                 </label>
                 <GeofenceMapPicker
@@ -847,11 +847,11 @@ export default function EventManagement() {
               {/* Target & Grace Controls */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">Target College</label>
+                  <label className="text-xs font-medium text-gray-700 block mb-1">Target College</label>
                   <select
                     value={collegeFilter}
                     onChange={(e) => setCollegeFilter(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-brand-500"
                   >
                     <option value="all">All Colleges (University-Wide)</option>
                     {MMSU_COLLEGES.map(c => (
@@ -861,23 +861,23 @@ export default function EventManagement() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">Grace Period (Minutes)</label>
+                  <label className="text-xs font-medium text-gray-700 block mb-1">Grace Period (Minutes)</label>
                   <input
                     type="number"
                     value={graceMinutes}
                     onChange={(e) => setGraceMinutes(parseInt(e.target.value))}
                     min={1}
                     max={60}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-xs font-mono text-gray-900 focus:outline-none focus:border-brand-500"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">Event Status</label>
+                  <label className="text-xs font-medium text-gray-700 block mb-1">Event Status</label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-brand-500"
                   >
                     <option value="active">Active (Open for Attendance)</option>
                     <option value="upcoming">Upcoming</option>
@@ -887,27 +887,27 @@ export default function EventManagement() {
               </div>
 
               {/* Attendance Windows */}
-              <div className="space-y-2 pt-2 border-t border-slate-800">
+              <div className="space-y-2 pt-2 border-t border-gray-200">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-indigo-400" />
+                  <label className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-brand-700" />
                     <span>Attendance Time Windows</span>
                   </label>
                   <button
                     type="button"
                     onClick={addWindow}
-                    className="text-xs text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-brand-700 hover:text-brand-700 font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Window
                   </button>
                 </div>
 
                 {windows.map((w, idx) => (
-                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
                     <select
                       value={w.window_type}
                       onChange={(e) => updateWindow(idx, 'window_type', e.target.value)}
-                      className="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white"
+                      className="px-2 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-gray-900"
                     >
                       <option value="time_in">Time In Window</option>
                       <option value="time_out">Time Out Window</option>
@@ -916,18 +916,18 @@ export default function EventManagement() {
                       type="datetime-local"
                       value={w.start_time}
                       onChange={(e) => updateWindow(idx, 'start_time', e.target.value)}
-                      className="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-[11px]"
+                      className="px-2 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-gray-900 font-mono text-[11px]"
                     />
                     <input
                       type="datetime-local"
                       value={w.end_time}
                       onChange={(e) => updateWindow(idx, 'end_time', e.target.value)}
-                      className="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-[11px]"
+                      className="px-2 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-gray-900 font-mono text-[11px]"
                     />
                     <button
                       type="button"
                       onClick={() => removeWindow(idx)}
-                      className="text-rose-400 hover:text-rose-300 p-1.5 justify-self-end cursor-pointer"
+                      className="text-rose-700 hover:text-rose-700 p-1.5 justify-self-end cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -936,17 +936,17 @@ export default function EventManagement() {
               </div>
 
               {/* Submit Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white font-bold text-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-gray-50 text-gray-600 hover:text-gray-900 font-bold text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs shadow-lg shadow-brand-600/15 flex items-center gap-2 cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>Save Event</span>

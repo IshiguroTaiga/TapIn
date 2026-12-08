@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tapin-pwa-v1';
+const CACHE_NAME = 'tapin-mmsu-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

@@ -89,30 +89,30 @@ export default function PenaltyEngineView() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700" />
             Penalty & Violation Engine
           </h1>
-          <p className="text-xs text-slate-400">Automated post-event evaluation engine for attendance compliance and grace period violations.</p>
+          <p className="text-xs text-gray-600">Automated post-event evaluation engine for attendance compliance and grace period violations.</p>
         </div>
 
         <button
           onClick={() => setShowConfigModal(true)}
-          className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-2 self-start md:self-auto transition-colors cursor-pointer min-h-[44px]"
+          className="px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 hover:text-gray-900 flex items-center gap-2 self-start md:self-auto transition-colors cursor-pointer min-h-[44px]"
         >
-          <Settings className="w-4 h-4 text-indigo-400" />
+          <Settings className="w-4 h-4 text-brand-700" />
           <span>Configure Violation Types</span>
         </button>
       </div>
 
       {/* Control Panel */}
-      <div className="glass-panel p-5 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="glass-panel p-5 rounded-2xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 w-full sm:w-auto">
-          <label className="text-xs font-semibold text-slate-300 shrink-0">Select Target Event:</label>
+          <label className="text-xs font-semibold text-gray-700 shrink-0">Select Target Event:</label>
           <select
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500 w-full sm:w-64"
+            className="px-3.5 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-900 focus:outline-none focus:border-brand-500 w-full sm:w-64"
           >
             {events.map((e) => (
               <option key={e.id} value={e.id}>{e.name} (#{e.id})</option>
@@ -123,7 +123,7 @@ export default function PenaltyEngineView() {
         <button
           onClick={handleRunEvaluation}
           disabled={evaluating || !selectedEventId}
-          className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white shadow-lg shadow-rose-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+          className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-brand-700 hover:bg-brand-800 text-white shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
         >
           <Play className="w-4 h-4 fill-white" />
           <span>{evaluating ? 'Running Machine Evaluation...' : 'Run Auto-Evaluation'}</span>
@@ -131,20 +131,20 @@ export default function PenaltyEngineView() {
       </div>
 
       {/* Results Section */}
-      <div className="glass-card rounded-2xl p-5 border border-slate-800 space-y-4">
-        <h2 className="text-base font-bold text-white flex items-center justify-between">
+      <div className="glass-card rounded-2xl p-5 border border-gray-200 space-y-4">
+        <h2 className="text-base font-bold text-gray-900 flex items-center justify-between">
           <span>Evaluation Outcome ({results.length} Students Assessed)</span>
           {results.length > 0 && (
-            <span className="text-xs font-normal text-slate-400">
-              Compliant: <strong className="text-emerald-400">{results.filter(r => r.status === 'Compliant').length}</strong> | 
-              W/ Penalty: <strong className="text-rose-400">{results.filter(r => r.status === 'W/ Penalty').length}</strong>
+            <span className="text-xs font-normal text-gray-600">
+              Compliant: <strong className="text-emerald-700">{results.filter(r => r.status === 'Compliant').length}</strong> | 
+              W/ Penalty: <strong className="text-rose-700">{results.filter(r => r.status === 'W/ Penalty').length}</strong>
             </span>
           )}
         </h2>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+          <table className="w-full text-left text-xs text-gray-700">
+            <thead className="bg-gray-50 text-gray-600 uppercase text-[10px] tracking-wider border-b border-gray-200">
               <tr>
                 <th className="py-3 px-3">Student Details</th>
                 <th className="py-3 px-3">College & Course</th>
@@ -152,29 +152,29 @@ export default function PenaltyEngineView() {
                 <th className="py-3 px-3">Machine-Generated Violation Reasons</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-gray-200">
               {results.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="py-8 text-center text-slate-500">
+                  <td colSpan="4" className="py-8 text-center text-gray-500">
                     Click "Run Auto-Evaluation" above to execute penalty analysis for the selected event.
                   </td>
                 </tr>
               ) : (
                 results.map((res) => (
-                  <tr key={res.student_id} className="hover:bg-slate-900/40 transition-colors">
+                  <tr key={res.student_id} className="hover:bg-gray-50 transition-colors">
                     <td className="py-3 px-3">
-                      <div className="font-semibold text-white">{res.name}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">{res.student_id}</div>
+                      <div className="font-semibold text-gray-900">{res.name}</div>
+                      <div className="text-[10px] text-gray-500 font-mono">{res.student_id}</div>
                     </td>
 
-                    <td className="py-3 px-3 text-slate-400">
+                    <td className="py-3 px-3 text-gray-600">
                       <div>{res.college}</div>
-                      <div className="text-[10px] text-slate-500">{res.course} • Yr {res.year}</div>
+                      <div className="text-[10px] text-gray-500">{res.course} • Yr {res.year}</div>
                     </td>
 
                     <td className="py-3 px-3">
                       <span className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase ${
-                        res.status === 'Compliant' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                        res.status === 'Compliant' ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-700 border border-rose-500/30'
                       }`}>
                         {res.status}
                       </span>
@@ -182,14 +182,14 @@ export default function PenaltyEngineView() {
 
                     <td className="py-3 px-3">
                       {res.violations.length === 0 ? (
-                        <span className="text-emerald-400 font-medium text-[11px] flex items-center gap-1">
+                        <span className="text-emerald-700 font-medium text-[11px] flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Full Duration & Polygon Geofence Compliant
                         </span>
                       ) : (
                         <div className="space-y-1">
                           {res.violations.map((v, idx) => (
-                            <div key={idx} className="p-1.5 rounded bg-rose-950/40 border border-rose-500/20 text-rose-300 text-[11px] font-medium flex items-center gap-1.5">
-                              <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                            <div key={idx} className="p-1.5 rounded bg-rose-50 border border-rose-500/20 text-rose-700 text-[11px] font-medium flex items-center gap-1.5">
+                              <XCircle className="w-3.5 h-3.5 text-rose-700 shrink-0" />
                               <span>[{v.code}] {v.description}</span>
                             </div>
                           ))}
@@ -206,27 +206,27 @@ export default function PenaltyEngineView() {
 
       {/* Violation Types Configuration Modal */}
       {showConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="relative w-full max-w-lg glass-panel rounded-2xl p-6 border border-slate-700 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md">
+          <div className="relative w-full max-w-lg glass-panel rounded-2xl p-6 border border-gray-300 shadow-2xl space-y-4">
             
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <h3 className="text-base font-bold text-white">Configure University Violation Types</h3>
-              <button onClick={() => setShowConfigModal(false)} className="text-slate-400 hover:text-white">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200">
+              <h3 className="text-base font-bold text-gray-900">Configure University Violation Types</h3>
+              <button onClick={() => setShowConfigModal(false)} className="text-gray-600 hover:text-gray-900">
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
             {/* List of existing violation types */}
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400">Registered Violation Enums</span>
+              <span className="text-[10px] uppercase font-bold text-gray-600">Registered Violation Enums</span>
               {violationTypes.map((vt) => (
-                <div key={vt.code} className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs flex items-start justify-between">
+                <div key={vt.code} className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs flex items-start justify-between">
                   <div>
-                    <div className="font-bold text-white font-mono">{vt.code}</div>
-                    <div className="text-slate-300">{vt.label}</div>
-                    <div className="text-[10px] text-slate-500">{vt.description}</div>
+                    <div className="font-bold text-gray-900 font-mono">{vt.code}</div>
+                    <div className="text-gray-700">{vt.label}</div>
+                    <div className="text-[10px] text-gray-500">{vt.description}</div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px]">
+                  <span className="px-2 py-0.5 rounded bg-brand-500/20 text-brand-700 text-[10px]">
                     {vt.default_penalty}
                   </span>
                 </div>
@@ -234,8 +234,8 @@ export default function PenaltyEngineView() {
             </div>
 
             {/* Add new violation type form */}
-            <form onSubmit={handleSaveViolationType} className="pt-3 border-t border-slate-800 space-y-3 text-xs">
-              <span className="text-[10px] uppercase font-bold text-slate-400">Add New Custom Violation Reason</span>
+            <form onSubmit={handleSaveViolationType} className="pt-3 border-t border-gray-200 space-y-3 text-xs">
+              <span className="text-[10px] uppercase font-bold text-gray-600">Add New Custom Violation Reason</span>
               
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -243,7 +243,7 @@ export default function PenaltyEngineView() {
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder="CODE (e.g. EARLY_DEPARTURE)"
-                  className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono text-xs uppercase"
+                  className="px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-900 font-mono text-xs uppercase"
                   required
                 />
                 <input
@@ -251,7 +251,7 @@ export default function PenaltyEngineView() {
                   value={newLabel}
                   onChange={(e) => setNewLabel(e.target.value)}
                   placeholder="Label (e.g. Left Assembly Early)"
-                  className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                  className="px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-900 text-xs"
                   required
                 />
               </div>
@@ -261,7 +261,7 @@ export default function PenaltyEngineView() {
                 value={newDesc}
                 onChange={(e) => setNewDesc(e.target.value)}
                 placeholder="Full Description for Machine Generator"
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-white text-xs"
+                className="w-full px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 text-gray-900 text-xs"
                 required
               />
 
@@ -269,13 +269,13 @@ export default function PenaltyEngineView() {
                 <button
                   type="button"
                   onClick={() => setShowConfigModal(false)}
-                  className="px-3 py-2 rounded-lg text-slate-400 bg-slate-900 border border-slate-800"
+                  className="px-3 py-2 rounded-lg text-gray-600 bg-gray-50 border border-gray-200"
                 >
                   Close
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1"
+                  className="px-4 py-2 rounded-lg font-bold bg-brand-600 hover:bg-brand-500 text-white flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Violation Type</span>

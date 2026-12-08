@@ -1,44 +1,143 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   MMSU brand palette
+   Sampled from the official seal (mmsu-logo.png):
+     green  #0c4b05  -> brand-800
+     gold   #ffb800  -> gold-500
+   brand-700 is the main button/link color (white text passes WCAG AA).
+   gold-500 is used for highlights; put dark text on it, never white.
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-brand-50: #eef7ec;
+  --color-brand-100: #d7eed2;
+  --color-brand-200: #afdca6;
+  --color-brand-300: #7fc373;
+  --color-brand-400: #4fa544;
+  --color-brand-500: #2d8a24;
+  --color-brand-600: #1c7015;
+  --color-brand-700: #145c0e;
+  --color-brand-800: #0c4b05;
+  --color-brand-900: #093a04;
+  --color-brand-950: #052302;
+
+  --color-gold-50: #fff9e6;
+  --color-gold-100: #fff0bf;
+  --color-gold-200: #ffe180;
+  --color-gold-300: #ffd040;
+  --color-gold-400: #ffc21a;
+  --color-gold-500: #ffb800;
+  --color-gold-600: #d99c00;
+  --color-gold-700: #8f6700;
+  --color-gold-800: #6b4d00;
+  --color-gold-900: #4d3800;
+  --color-gold-950: #2e2100;
+}
+
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
-    @apply bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen;
+    @apply bg-gray-100 text-gray-900 font-sans antialiased min-h-screen;
+  }
+  ::selection {
+    @apply bg-gold-200 text-gray-900;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-gold-400);
+    outline-offset: 2px;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-/* Custom Glassmorphism & Micro-animations */
+/* Cards & panels (kept the old class names so every page picks them up) */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.06);
 }
 
 .glass-card {
-  background: rgba(30, 41, 59, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #ffffff;
+  border: 1px solid var(--color-gray-200);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
 .pulse-ring {
-  box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+  box-shadow: 0 0 0 0 rgba(20, 92, 14, 0.5);
   animation: pulse-ring 2s infinite cubic-bezier(0.66, 0, 0, 1);
 }
 
 @keyframes pulse-ring {
   to {
-    box-shadow: 0 0 0 20px rgba(99, 102, 241, 0);
+    box-shadow: 0 0 0 20px rgba(20, 92, 14, 0);
   }
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+  background: linear-gradient(135deg, var(--color-brand-700) 0%, var(--color-brand-500) 55%, var(--color-gold-600) 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Hide Leaflet Watermarks & Attributions */
+/* Thin gold rule used under the MMSU header */
+.mmsu-rule {
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-brand-800) 0%, var(--color-brand-800) 70%, var(--color-gold-500) 70%, var(--color-gold-500) 100%);
+}
+
+/* ---------- Leaflet ---------- */
+/* Keep attribution (required by OpenStreetMap / Esri / CARTO) but make it small */
 .leaflet-control-attribution {
-  display: none !important;
+  font-size: 9px !important;
+  line-height: 1.3 !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  color: #4b5563 !important;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.leaflet-control-attribution a {
+  color: #374151 !important;
+}
+.leaflet-container {
+  font-family: inherit;
+  background: #e5e7eb;
+}
+.leaflet-control-layers {
+  border-radius: 12px !important;
+  border: 1px solid var(--color-gray-200) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+  font-size: 13px;
+}
+.leaflet-control-layers-toggle {
+  width: 40px !important;
+  height: 40px !important;
+}
+.leaflet-control-layers-expanded {
+  padding: 8px 12px !important;
+}
+.leaflet-control-layers label {
+  padding: 4px 0;
+  cursor: pointer;
+}
+.leaflet-bar a {
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  font-size: 18px !important;
+  color: #1f2937 !important;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+}
+.leaflet-popup-content {
+  color: #1f2937;
 }
