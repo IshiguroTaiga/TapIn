@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { addBaseLayers } from '../lib/mapLayers';
 import { MapPin, Plus, Trash2, CheckCircle, AlertTriangle, Crosshair, Sparkles } from 'lucide-react';
 
 function normalizePolygon(poly) {
@@ -70,17 +71,14 @@ export default function CheckpointMapPicker({
         center: [defaultLat, defaultLng],
         zoom: 17,
         zoomControl: true,
-        attributionControl: false
+        attributionControl: true
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 19
-      }).addTo(map);
+      addBaseLayers(map, { defaultLayer: 'satellite' });
 
       polygonLayerRef.current = L.polygon([], {
-        color: '#818cf8',
-        fillColor: '#6366f1',
+        color: '#ffb800',
+        fillColor: '#2d8a24',
         fillOpacity: 0.18,
         weight: 2.5,
         dashArray: '5, 5'
@@ -186,8 +184,8 @@ export default function CheckpointMapPicker({
         html: `<div style="
           width: ${isSelected ? '38px' : '32px'};
           height: ${isSelected ? '38px' : '32px'};
-          background: ${isSelected ? 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)' : 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)'};
-          border: ${isSelected ? '3px solid #ffffff' : '2px solid #06b6d4'};
+          background: ${isSelected ? 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)' : 'linear-gradient(135deg, #145c0e 0%, #0c4b05 100%)'};
+          border: ${isSelected ? '3px solid #ffffff' : '2px solid #ffffff'};
           border-radius: 50%;
           box-shadow: ${isSelected ? '0 0 16px rgba(6, 182, 212, 1), 0 4px 6px rgba(0,0,0,0.5)' : '0 0 8px rgba(6, 182, 212, 0.5)'};
           display: flex;
@@ -212,7 +210,7 @@ export default function CheckpointMapPicker({
         icon: stationIcon
       });
 
-      marker.bindTooltip(`<b>${cp.name || `Station #${idx + 1}`}</b><br/><span style="font-size: 10px; color: #94a3b8;">${(cp.tasks || []).length} Tasks • Radius: ${radius}m</span>`, {
+      marker.bindTooltip(`<b>${cp.name || `Station #${idx + 1}`}</b><br/><span style="font-size: 10px; color: #6b7280;">${(cp.tasks || []).length} Tasks • Radius: ${radius}m</span>`, {
         direction: 'top',
         offset: [0, -18],
         opacity: 0.95
@@ -254,11 +252,11 @@ export default function CheckpointMapPicker({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-1.5 text-cyan-400 font-bold">
+        <div className="flex items-center gap-1.5 text-cyan-700 font-bold">
           <MapPin className="w-4 h-4" />
           <span>Interactive Checkpoint Station Placement Canvas</span>
         </div>
-        <span className="text-[11px] text-slate-400 font-mono">
+        <span className="text-[11px] text-gray-600 font-mono">
           {checkpoints.length}/{maxAllowed} Checkpoints Placed
         </span>
       </div>
@@ -271,9 +269,9 @@ export default function CheckpointMapPicker({
         />
 
         {/* Action helper bar */}
-        <div className="absolute bottom-2 left-2 right-2 z-20 glass-panel px-3 py-1.5 rounded-xl border border-cyan-500/40 text-[11px] text-slate-200 backdrop-blur-md flex items-center justify-between flex-wrap gap-1">
+        <div className="absolute bottom-2 left-2 right-2 z-20 glass-panel px-3 py-1.5 rounded-xl border border-cyan-500/40 text-[11px] text-gray-800 backdrop-blur-md flex items-center justify-between flex-wrap gap-1">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
             <span>
               {checkpoints.length < maxAllowed
                 ? '👉 Click anywhere on map to drop a Checkpoint Station Pin'
@@ -289,8 +287,8 @@ export default function CheckpointMapPicker({
                 onClick={() => onSelectCheckpoint && onSelectCheckpoint(i)}
                 className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                   selectedCheckpointIndex === i
-                    ? 'bg-cyan-500 text-slate-950 shadow'
-                    : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-700'
+                    ? 'bg-cyan-500 text-gray-900 shadow'
+                    : 'bg-gray-50 text-gray-600 hover:text-gray-900 border border-gray-300'
                 }`}
               >
                 C{i + 1}

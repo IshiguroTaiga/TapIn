@@ -1,115 +1,133 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Lock, User, Key, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { BRAND, DEMO_MODE } from '../config/brand';
+import { User, Key, ArrowRight, AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 
-export default function AdminLogin({ isOpen, onClose, onSuccess }) {
+// Full-page admin sign-in, shown at /admin when nobody is logged in.
+export default function AdminLogin({ onSuccess }) {
   const { login, loading } = useAuth();
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    const res = await login(username, password);
+    const res = await login(username.trim(), password);
     if (res.success) {
-      onSuccess();
-      onClose();
+      onSuccess?.();
     } else {
       setError(res.error);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md glass-panel rounded-2xl p-6 border border-slate-800 shadow-2xl space-y-6">
-        
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-600/10 border border-indigo-500/20 text-indigo-400 mb-1">
-            <Lock className="w-6 h-6" />
-          </div>
-          <h2 className="text-xl font-bold text-white tracking-tight">Admin & Superadmin Portal</h2>
-          <p className="text-xs text-slate-400">Log in to manage university events, monitor live feeds, and view penalty evaluations.</p>
-        </div>
+    <div className="min-h-screen bg-gray-100 flex flex-col">
+      <div className="bg-brand-800 h-44 sm:h-56 w-full" />
+      <div className="mmsu-rule" />
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          {error && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <label className="text-slate-300 font-medium flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-slate-400" />
-              Username
-            </label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. admin or superadmin"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
-              required
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-slate-300 font-medium flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-slate-400" />
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
-              required
-            />
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800/80 text-[11px] text-slate-400 space-y-1">
-            <div className="font-semibold text-slate-300 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Demo Account Credentials:</span>
-            </div>
-            <div className="flex items-center justify-between text-slate-400 pt-0.5">
-              <span>Admin: <code className="text-indigo-300">admin</code> / <code className="text-indigo-300">admin123</code></span>
-              <span>Superadmin: <code className="text-indigo-300">superadmin</code> / <code className="text-indigo-300">super123</code></span>
+      <div className="flex-1 flex items-start justify-center px-4 -mt-32 sm:-mt-40 pb-10">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-200 p-6 sm:p-8 space-y-6">
+          <div className="text-center space-y-3">
+            <img src={BRAND.logo} alt={`${BRAND.university} seal`} className="w-20 h-20 mx-auto" />
+            <div>
+              <h1 className="text-xl font-extrabold text-gray-900 tracking-tight">
+                {BRAND.appName} <span className="text-brand-700">{BRAND.universityShort}</span> Admin
+              </h1>
+              <p className="text-sm text-gray-600 mt-1">Sign in to manage events and attendance.</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 py-2.5 px-4 rounded-xl font-medium text-slate-400 bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors"
-            >
-              Cancel
-            </button>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-2">
+                <AlertCircle className="w-5 h-5 shrink-0 mt-px" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor="admin-username" className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                <User className="w-4 h-4 text-gray-500" />
+                Username
+              </label>
+              <input
+                id="admin-username"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoFocus
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-white border border-gray-300 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="admin-password" className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                <Key className="w-4 h-4 text-gray-500" />
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full pl-4 pr-12 py-3 rounded-xl bg-white border border-gray-300 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+            </div>
+
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 px-4 rounded-xl font-medium bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+              className="w-full py-3.5 px-4 rounded-xl font-bold text-base bg-brand-700 hover:bg-brand-800 text-white shadow-md flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
             >
               {loading ? (
-                <span>Authenticating...</span>
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>Signing in…</span>
+                </>
               ) : (
                 <>
-                  <span>Sign In</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Sign in</span>
+                  <ArrowRight className="w-5 h-5" />
                 </>
               )}
             </button>
-          </div>
-        </form>
 
+            {DEMO_MODE && (
+              <div className="p-3 rounded-xl bg-gold-50 border border-gold-200 text-xs text-gray-700 space-y-1">
+                <div className="font-semibold text-gray-900">Demo accounts (demo mode only)</div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  <button type="button" className="underline cursor-pointer" onClick={() => { setUsername('admin'); setPassword('admin123'); }}>
+                    admin / admin123
+                  </button>
+                  <button type="button" className="underline cursor-pointer" onClick={() => { setUsername('superadmin'); setPassword('super123'); }}>
+                    superadmin / super123
+                  </button>
+                </div>
+              </div>
+            )}
+          </form>
+
+          <div className="text-center">
+            <a href="/" className="text-sm font-semibold text-brand-700 hover:underline">← Back to student page</a>
+          </div>
+        </div>
       </div>
     </div>
   );

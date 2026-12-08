@@ -168,20 +168,20 @@ export default function SpoofResearchLab() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Cpu className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
+            <Cpu className="w-5 h-5 sm:w-6 sm:h-6 text-gold-700" />
             GPS Spoofing Research Module & Evaluation Lab
           </h1>
-          <p className="text-xs text-slate-400">Multi-heuristic anomaly classifier & stationary signal verification engine.</p>
+          <p className="text-xs text-gray-600">Multi-heuristic anomaly classifier & stationary signal verification engine.</p>
         </div>
 
         {/* Strategy Switcher */}
-        <div className="flex items-center gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 self-start md:self-auto flex-wrap">
-          <span className="text-xs font-semibold text-slate-400 px-2">Classifier Strategy:</span>
+        <div className="flex items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-200 self-start md:self-auto flex-wrap">
+          <span className="text-xs font-semibold text-gray-600 px-2">Classifier Strategy:</span>
           <button
             onClick={() => setStrategy('rule-based')}
             className={`px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-[40px] ${
-              strategy === 'rule-based' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              strategy === 'rule-based' ? 'bg-brand-600 text-white shadow' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             Rule-Based Weighted
@@ -189,7 +189,7 @@ export default function SpoofResearchLab() {
           <button
             onClick={() => setStrategy('ml-classifier')}
             className={`px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer min-h-[40px] ${
-              strategy === 'ml-classifier' ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              strategy === 'ml-classifier' ? 'bg-gold-500 text-gray-900 shadow' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             ML Logistic Regression
@@ -198,22 +198,22 @@ export default function SpoofResearchLab() {
       </div>
 
       {/* Admin Configurable Parameters Panel */}
-      <div className="glass-card rounded-2xl p-4 sm:p-6 border border-purple-500/30 space-y-4">
+      <div className="glass-card rounded-2xl p-4 sm:p-6 border border-gold-500/30 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+            <div className="p-2.5 rounded-xl bg-gold-500/10 text-gold-700 border border-gold-500/20">
               <Settings className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-white">Configurable Spoof Detection Heuristics</h2>
-              <p className="text-xs text-slate-400">Tune stationary anomaly time window and displacement threshold dynamically.</p>
+              <h2 className="text-sm sm:text-base font-bold text-gray-900">Configurable Spoof Detection Heuristics</h2>
+              <p className="text-xs text-gray-600">Tune stationary anomaly time window and displacement threshold dynamically.</p>
             </div>
           </div>
 
           <button
             onClick={handleSaveConfig}
             disabled={savingConfig}
-            className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-purple-600/25 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-500 text-gray-900 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-gold-600/15 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{savingConfig ? 'Saving...' : 'Save Parameters'}</span>
@@ -221,17 +221,17 @@ export default function SpoofResearchLab() {
         </div>
 
         {configSaveMsg && (
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 text-xs flex items-center gap-2">
             <CheckCircle className="w-4 h-4 shrink-0" />
             <span>{configSaveMsg}</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+          <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-200">Stationary Window (Seconds)</span>
-              <span className="font-mono text-purple-400 font-bold">{stationaryWindowSeconds}s ({Math.round(stationaryWindowSeconds / 60)} mins)</span>
+              <span className="font-semibold text-gray-800">Stationary Window (Seconds)</span>
+              <span className="font-mono text-gold-700 font-bold">{stationaryWindowSeconds}s ({Math.round(stationaryWindowSeconds / 60)} mins)</span>
             </div>
             <input
               type="range"
@@ -240,15 +240,15 @@ export default function SpoofResearchLab() {
               step={30}
               value={stationaryWindowSeconds}
               onChange={(e) => setStationaryWindowSeconds(parseFloat(e.target.value))}
-              className="w-full accent-purple-500 cursor-pointer"
+              className="w-full accent-gold-500 cursor-pointer"
             />
-            <p className="text-[11px] text-slate-400">Duration of consecutive GPS telemetry inspected for absence of natural jitter.</p>
+            <p className="text-[11px] text-gray-600">Duration of consecutive GPS telemetry inspected for absence of natural jitter.</p>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+          <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-200">Stationary Movement Threshold (Meters)</span>
-              <span className="font-mono text-purple-400 font-bold">{stationaryThresholdMeters}m</span>
+              <span className="font-semibold text-gray-800">Stationary Movement Threshold (Meters)</span>
+              <span className="font-mono text-gold-700 font-bold">{stationaryThresholdMeters}m</span>
             </div>
             <input
               type="range"
@@ -257,9 +257,9 @@ export default function SpoofResearchLab() {
               step={0.1}
               value={stationaryThresholdMeters}
               onChange={(e) => setStationaryThresholdMeters(parseFloat(e.target.value))}
-              className="w-full accent-purple-500 cursor-pointer"
+              className="w-full accent-gold-500 cursor-pointer"
             />
-            <p className="text-[11px] text-slate-400">Maximum displacement below which location updates are flagged as stationary mock.</p>
+            <p className="text-[11px] text-gray-600">Maximum displacement below which location updates are flagged as stationary mock.</p>
           </div>
         </div>
       </div>
@@ -268,24 +268,24 @@ export default function SpoofResearchLab() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Left: Custom Trace Evaluator */}
-        <div className="glass-card rounded-2xl p-5 border border-slate-800 space-y-4">
+        <div className="glass-card rounded-2xl p-5 border border-gray-200 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Zap className="w-5 h-5 text-indigo-400" />
+            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+              <Zap className="w-5 h-5 text-brand-700" />
               Live Custom Trace Evaluator
             </h2>
-            <span className="text-xs text-slate-400 font-mono">POST /api/spoof/evaluate</span>
+            <span className="text-xs text-gray-600 font-mono">POST /api/spoof/evaluate</span>
           </div>
 
           {/* Preset Buttons */}
           <div className="space-y-1">
-            <span className="text-[11px] text-slate-400 block font-semibold">Test Attack Scenarios:</span>
+            <span className="text-[11px] text-gray-600 block font-semibold">Test Attack Scenarios:</span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
               <button
                 type="button"
                 onClick={() => handleApplyPreset('stationary')}
                 className={`p-2 rounded-lg border font-medium text-left transition-all ${
-                  testScenario === 'stationary' ? 'bg-purple-600/30 border-purple-500 text-purple-300' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  testScenario === 'stationary' ? 'bg-gold-500/30 border-gold-500 text-gold-700' : 'bg-gray-50 border-gray-200 text-gray-600'
                 }`}
               >
                 🚨 Stationary Mock
@@ -294,7 +294,7 @@ export default function SpoofResearchLab() {
                 type="button"
                 onClick={() => handleApplyPreset('teleport')}
                 className={`p-2 rounded-lg border font-medium text-left transition-all ${
-                  testScenario === 'teleport' ? 'bg-purple-600/30 border-purple-500 text-purple-300' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  testScenario === 'teleport' ? 'bg-gold-500/30 border-gold-500 text-gold-700' : 'bg-gray-50 border-gray-200 text-gray-600'
                 }`}
               >
                 🚨 Teleport 33km
@@ -303,7 +303,7 @@ export default function SpoofResearchLab() {
                 type="button"
                 onClick={() => handleApplyPreset('static_accuracy')}
                 className={`p-2 rounded-lg border font-medium text-left transition-all ${
-                  testScenario === 'static_accuracy' ? 'bg-purple-600/30 border-purple-500 text-purple-300' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  testScenario === 'static_accuracy' ? 'bg-gold-500/30 border-gold-500 text-gold-700' : 'bg-gray-50 border-gray-200 text-gray-600'
                 }`}
               >
                 🚨 0.1m Precision
@@ -312,7 +312,7 @@ export default function SpoofResearchLab() {
                 type="button"
                 onClick={() => handleApplyPreset('sensor_mismatch')}
                 className={`p-2 rounded-lg border font-medium text-left transition-all ${
-                  testScenario === 'sensor_mismatch' ? 'bg-purple-600/30 border-purple-500 text-purple-300' : 'bg-slate-900 border-slate-800 text-slate-400'
+                  testScenario === 'sensor_mismatch' ? 'bg-gold-500/30 border-gold-500 text-gold-700' : 'bg-gray-50 border-gray-200 text-gray-600'
                 }`}
               >
                 🚨 Sensor Mismatch
@@ -323,56 +323,56 @@ export default function SpoofResearchLab() {
           <form onSubmit={handleTestTrace} className="space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[10px] text-slate-400 block mb-0.5">Latitude</label>
+                <label className="text-[10px] text-gray-600 block mb-0.5">Latitude</label>
                 <input
                   type="number"
                   step="any"
                   value={testLat}
                   onChange={(e) => setTestLat(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 font-mono text-gray-900"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 block mb-0.5">Longitude</label>
+                <label className="text-[10px] text-gray-600 block mb-0.5">Longitude</label>
                 <input
                   type="number"
                   step="any"
                   value={testLng}
                   onChange={(e) => setTestLng(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 font-mono text-gray-900"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="text-[10px] text-slate-400 block mb-0.5">Accuracy (m)</label>
+                <label className="text-[10px] text-gray-600 block mb-0.5">Accuracy (m)</label>
                 <input
                   type="number"
                   step="any"
                   value={testAccuracy}
                   onChange={(e) => setTestAccuracy(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 font-mono text-gray-900"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 block mb-0.5">Accel X (m/s²)</label>
+                <label className="text-[10px] text-gray-600 block mb-0.5">Accel X (m/s²)</label>
                 <input
                   type="number"
                   step="any"
                   value={testAccelX}
                   onChange={(e) => setTestAccelX(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 font-mono text-gray-900"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 block mb-0.5">Accel Z (m/s²)</label>
+                <label className="text-[10px] text-gray-600 block mb-0.5">Accel Z (m/s²)</label>
                 <input
                   type="number"
                   step="any"
                   value={testAccelZ}
                   onChange={(e) => setTestAccelZ(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-gray-50 border border-gray-300 font-mono text-gray-900"
                 />
               </div>
             </div>
@@ -380,7 +380,7 @@ export default function SpoofResearchLab() {
             <button
               type="submit"
               disabled={testingTrace}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-purple-600/25"
+              className="w-full py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-gold-600/15"
             >
               <Play className="w-4 h-4 fill-white" />
               <span>{testingTrace ? 'Evaluating Anomaly Heuristics...' : `Run ${strategy} Evaluation`}</span>
@@ -390,27 +390,27 @@ export default function SpoofResearchLab() {
           {/* Outcome Result */}
           {evalResult && (
             <div className={`p-4 rounded-xl border space-y-2 animate-in fade-in ${
-              evalResult.isSpoofed ? 'bg-rose-500/10 border-rose-500/30 text-rose-300' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              evalResult.isSpoofed ? 'bg-rose-500/10 border-rose-500/30 text-rose-700' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
             }`}>
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm flex items-center gap-1.5">
-                  {evalResult.isSpoofed ? <ShieldAlert className="w-5 h-5 text-rose-400" /> : <ShieldCheck className="w-5 h-5 text-emerald-400" />}
+                  {evalResult.isSpoofed ? <ShieldAlert className="w-5 h-5 text-rose-700" /> : <ShieldCheck className="w-5 h-5 text-emerald-700" />}
                   {evalResult.isSpoofed ? 'SPOOFING / ANOMALY DETECTED' : 'GENUINE AUTHENTIC GPS'}
                 </span>
                 <span className="text-xs font-mono font-bold">Trust Score: {evalResult.trustScore}/100</span>
               </div>
 
               {evalResult.flags?.length > 0 && (
-                <div className="pt-2 border-t border-slate-800/80 text-xs space-y-1">
-                  <span className="text-slate-400 block font-semibold">Triggered Heuristics:</span>
+                <div className="pt-2 border-t border-gray-200 text-xs space-y-1">
+                  <span className="text-gray-600 block font-semibold">Triggered Heuristics:</span>
                   <div className="flex flex-wrap gap-1">
                     {evalResult.flags.map((fl, i) => (
-                      <span key={i} className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-mono font-bold">
+                      <span key={i} className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 text-[10px] font-mono font-bold">
                         {fl}
                       </span>
                     ))}
                   </div>
-                  <ul className="list-disc list-inside text-[11px] text-slate-300 space-y-0.5 mt-1">
+                  <ul className="list-disc list-inside text-[11px] text-gray-700 space-y-0.5 mt-1">
                     {evalResult.details?.map((dt, i) => (
                       <li key={i}>{dt}</li>
                     ))}
@@ -422,24 +422,24 @@ export default function SpoofResearchLab() {
         </div>
 
         {/* Right: Academic CLI Evaluation Harness */}
-        <div className="glass-card rounded-2xl p-5 border border-slate-800 space-y-4 flex flex-col justify-between">
+        <div className="glass-card rounded-2xl p-5 border border-gray-200 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <FileCode className="w-5 h-5 text-purple-400" />
+              <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                <FileCode className="w-5 h-5 text-gold-700" />
                 CLI Benchmark Evaluation Harness
               </h2>
-              <span className="text-xs text-slate-400 font-mono">evalSpoofDetector.js</span>
+              <span className="text-xs text-gray-600 font-mono">evalSpoofDetector.js</span>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-gray-700 leading-relaxed">
               Executes the thesis evaluation benchmark across 1,000 labeled trace samples to compute academic confusion matrix metrics (Accuracy, Precision, Recall, Specificity, F1 Score).
             </p>
 
             <button
               onClick={handleRunHarness}
               disabled={harnessRunning}
-              className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-purple-300 border border-purple-500/30 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 text-gold-700 border border-gold-500/30 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <Activity className={`w-4 h-4 ${harnessRunning ? 'animate-spin' : ''}`} />
               <span>{harnessRunning ? 'Executing Benchmark Suite...' : `Run Harness on ${strategy}`}</span>
@@ -447,7 +447,7 @@ export default function SpoofResearchLab() {
           </div>
 
           {harnessOutput && (
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-emerald-400 overflow-x-auto max-h-64 whitespace-pre">
+            <div className="p-4 rounded-xl bg-gray-100 border border-gray-200 text-[11px] font-mono text-emerald-700 overflow-x-auto max-h-64 whitespace-pre">
               {harnessOutput}
             </div>
           )}

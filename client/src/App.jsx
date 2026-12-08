@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Navbar from './components/Navbar';
+import { usePath, navigate, adminTabFromPath, adminPathFor } from './lib/router';
+import { BRAND } from './config/brand';
+import StudentHeader from './components/StudentHeader';
+import AdminNavbar from './components/Navbar';
 import BackgroundNoticeModal from './components/BackgroundNoticeModal';
 import AdminLogin from './pages/AdminLogin';
 import StudentHome from './pages/StudentHome';
@@ -12,84 +15,80 @@ import SpoofResearchLab from './pages/SpoofResearchLab';
 import SuperadminAdmins from './pages/SuperadminAdmins';
 import TaskSubmissionsReview from './pages/TaskSubmissionsReview';
 
-function MainLayout() {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('student');
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isPwaNoticeOpen, setIsPwaNoticeOpen] = useState(false);
+function Footer() {
+  return (
+    <footer className="border-t border-gray-200 bg-white py-5 px-4 text-center text-xs text-gray-500 space-y-0.5">
+      <div className="font-semibold text-gray-700">
+        {BRAND.appName} · {BRAND.university}
+      </div>
+      <div>© {new Date().getFullYear()} {BRAND.universityShort}. For help, contact your event organizer.</div>
+    </footer>
+  );
+}
+
+/* ---------------- Student site: "/" ---------------- */
+function StudentApp() {
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
-      
-      {/* Top Navigation */}
-      <Navbar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        onOpenLogin={() => setIsLoginOpen(true)}
-        onOpenPwaNotice={() => setIsPwaNoticeOpen(true)}
-      />
-
-      {/* Main View Area */}
-      <main className="flex-1 w-full max-w-full pb-20 lg:pb-16 px-2 sm:px-4">
-        {activeTab === 'student' && (
-          <StudentHome onOpenPwaNotice={() => setIsPwaNoticeOpen(true)} />
-        )}
-
-        {activeTab === 'dashboard' && user && (
-          <AdminDashboard onNavigate={setActiveTab} />
-        )}
-
-        {activeTab === 'task-reviews' && user && (
-          <TaskSubmissionsReview />
-        )}
-
-        {activeTab === 'events' && user && (
-          <EventManagement />
-        )}
-
-        {activeTab === 'history' && user && (
-          <AttendanceLogs />
-        )}
-
-        {activeTab === 'penalties' && user && (
-          <PenaltyEngineView />
-        )}
-
-        {activeTab === 'spoof-lab' && user && (
-          <SpoofResearchLab />
-        )}
-
-        {activeTab === 'admins' && user && user.role === 'superadmin' && (
-          <SuperadminAdmins />
-        )}
+    <div className="min-h-screen w-full overflow-x-hidden bg-gray-100 text-gray-900 flex flex-col">
+      <StudentHeader onOpenHelp={() => setIsHelpOpen(true)} />
+      <main className="flex-1 w-full pb-10">
+        <StudentHome onOpenPwaNotice={() => setIsHelpOpen(true)} />
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-6 text-center text-xs text-slate-500 space-y-1">
-        <div className="font-semibold text-slate-400">TapIn • University Geofencing & GPS Spoofing Detection Research Prototype</div>
-        <div>Built by ur boi Ishi :3</div>
-      </footer>
-
-      {/* Modals */}
-      <AdminLogin
-        isOpen={isLoginOpen}
-        onClose={() => setIsLoginOpen(false)}
-        onSuccess={() => setActiveTab('dashboard')}
-      />
-
-      <BackgroundNoticeModal
-        isOpen={isPwaNoticeOpen}
-        onClose={() => setIsPwaNoticeOpen(false)}
-      />
-
+      <Footer />
+      <BackgroundNoticeModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
     </div>
   );
+}
+
+/* ---------------- Admin portal: "/admin/*" ---------------- */
+function AdminApp({ path }) {
+  const { user } = useAuth();
+  const activeTab = adminTabFromPath(path);
+
+  useEffect(() => {
+    document.title = `Admin · ${BRAND.appName} ${BRAND.universityShort}`;
+    return () => { document.title = `${BRAND.appName} · ${BRAND.universityShort} Attendance`; };
+  }, []);
+
+  if (!user) {
+    return <AdminLogin onSuccess={() => navigate(adminPathFor('dashboard'), { replace: true })} />;
+  }
+
+  // Non-superadmins can't open the accounts page
+  const tab = activeTab === 'admins' && user.role !== 'superadmin' ? 'dashboard' : activeTab;
+  const goTo = (id) => navigate(adminPathFor(id));
+
+  return (
+    <div className="min-h-screen w-full overflow-x-hidden bg-gray-100 text-gray-900 flex flex-col">
+      <AdminNavbar activeTab={tab} onNavigate={goTo} />
+      <main className="flex-1 w-full max-w-7xl mx-auto pt-2 sm:pt-4 pb-24 lg:pb-12 px-2 sm:px-4">
+        {tab === 'dashboard' && <AdminDashboard onNavigate={goTo} />}
+        {tab === 'task-reviews' && <TaskSubmissionsReview />}
+        {tab === 'events' && <EventManagement />}
+        {tab === 'history' && <AttendanceLogs />}
+        {tab === 'penalties' && <PenaltyEngineView />}
+        {tab === 'spoof-lab' && <SpoofResearchLab />}
+        {tab === 'admins' && <SuperadminAdmins />}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function Router() {
+  const path = usePath();
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    return <AdminApp path={path} />;
+  }
+  return <StudentApp />;
 }
 
 export default function App() {
   return (
     <AuthProvider>
-      <MainLayout />
+      <Router />
     </AuthProvider>
   );
 }

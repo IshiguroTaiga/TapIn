@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
+import { addBaseLayers, searchPlaces } from '../lib/mapLayers';
 import {
   Navigation,
   MapPin,
@@ -10,7 +11,9 @@ import {
   Minimize2,
   Crosshair,
   Sparkles,
-  HelpCircle
+  HelpCircle,
+  Search,
+  Loader2
 } from 'lucide-react';
 
 // Ilocos Norte Geographic Bounding Constraints
@@ -300,26 +303,23 @@ export default function GeofenceMapPicker({
         maxZoom: 19,
         maxBounds: ILOCOS_NORTE_BOUNDS,
         maxBoundsViscosity: 0.8,
-        attributionControl: false,
+        attributionControl: true,
         tap: true,
         touchZoom: true
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 19
-      }).addTo(map);
+      addBaseLayers(map, { defaultLayer: 'satellite' });
 
       polygonLayerRef.current = L.polygon([], {
-        color: '#818cf8',
-        fillColor: '#6366f1',
+        color: '#ffb800',
+        fillColor: '#2d8a24',
         fillOpacity: 0.28,
         weight: 3,
         dashArray: '6, 6'
       }).addTo(map);
 
       polylineLayerRef.current = L.polyline([], {
-        color: '#818cf8',
+        color: '#ffb800',
         weight: 2.5,
         dashArray: '4, 4'
       }).addTo(map);
@@ -386,10 +386,10 @@ export default function GeofenceMapPicker({
         html: `<div style="
           width: 36px; 
           height: 36px; 
-          background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%); 
+          background: linear-gradient(135deg, #ffd040 0%, #ffb800 50%, #d99c00 100%); 
           border: 3px solid #ffffff; 
           border-radius: 50%; 
-          box-shadow: 0 0 18px rgba(245, 158, 11, 1), inset 0 0 4px rgba(255, 255, 255, 0.6);
+          box-shadow: 0 0 18px rgba(0, 0, 0, 0.35), inset 0 0 4px rgba(255, 255, 255, 0.6);
           cursor: grab;
           display: flex;
           align-items: center;
@@ -413,9 +413,9 @@ export default function GeofenceMapPicker({
 
       centerMarker.bindPopup(`
         <div style="font-size: 12px; font-family: system-ui; min-width: 170px;">
-          <b style="color: #f59e0b; font-size: 13px;">⭐ Venue Center Pin</b><br/>
-          <span style="font-family: monospace; font-size: 11px; color: #cbd5e1;">${centerPoint.lat.toFixed(5)}, ${centerPoint.lng.toFixed(5)}</span><br/>
-          <div style="margin-top: 4px; color: #94a3b8; font-size: 11px;">
+          <b style="color: #8f6700; font-size: 13px;">⭐ Venue Center Pin</b><br/>
+          <span style="font-family: monospace; font-size: 11px; color: #4b5563;">${centerPoint.lat.toFixed(5)}, ${centerPoint.lng.toFixed(5)}</span><br/>
+          <div style="margin-top: 4px; color: #6b7280; font-size: 11px;">
             ${dragMode === 'center_only' 
               ? '✨ <b>Mode:</b> Moves <u>center point only</u> (stage/entrance).'
               : '📦 <b>Mode:</b> Moves <u>entire building footprint</u> with border.'}
@@ -510,10 +510,10 @@ export default function GeofenceMapPicker({
           html: `<div style="
             width: 20px; 
             height: 20px; 
-            background: rgba(99, 102, 241, 0.85); 
+            background: rgba(28, 112, 21, 0.85); 
             border: 2px dashed #ffffff; 
             border-radius: 50%; 
-            box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+            box-shadow: 0 0 8px rgba(28, 112, 21, 0.6);
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -572,10 +572,10 @@ export default function GeofenceMapPicker({
         html: `<div style="
           width: 30px; 
           height: 30px; 
-          background: ${idx === 0 ? '#10b981' : '#6366f1'}; 
+          background: ${idx === 0 ? '#10b981' : '#2d8a24'}; 
           border: 2.5px solid #ffffff; 
           border-radius: 50%; 
-          box-shadow: 0 0 14px rgba(99, 102, 241, 0.95);
+          box-shadow: 0 0 14px rgba(28, 112, 21, 0.95);
           cursor: grab;
           display: flex;
           align-items: center;
@@ -600,7 +600,7 @@ export default function GeofenceMapPicker({
       popupContent.style.fontSize = '12px';
       popupContent.innerHTML = `
         <b>Corner #${idx + 1}</b><br/>
-        <span style="font-family: monospace; font-size: 11px; color: #cbd5e1;">${lat.toFixed(5)}, ${lng.toFixed(5)}</span><br/>
+        <span style="font-family: monospace; font-size: 11px; color: #4b5563;">${lat.toFixed(5)}, ${lng.toFixed(5)}</span><br/>
         <button id="del-btn-${idx}" style="
           margin-top: 6px; 
           padding: 4px 8px; 
@@ -742,6 +742,54 @@ export default function GeofenceMapPicker({
     emitChanges([], centerPoint);
   };
 
+  // Move the whole boundary (keeping its shape) so its center sits at newCenter
+  const moveShapeTo = (lat, lng) => {
+    const newCenter = { lat: Math.round(lat * 100000) / 100000, lng: Math.round(lng * 100000) / 100000 };
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.flyTo([lat, lng], 18);
+    }
+    setIsCustomCenter(true);
+    if (vertices.length >= 3) {
+      const dLat = newCenter.lat - centerPoint.lat;
+      const dLng = newCenter.lng - centerPoint.lng;
+      const shifted = vertices.map(([vLat, vLng]) => [
+        Math.round((vLat + dLat) * 100000) / 100000,
+        Math.round((vLng + dLng) * 100000) / 100000
+      ]);
+      emitChanges(shifted, newCenter);
+    } else {
+      emitChanges(generateLShapeAround(newCenter.lat, newCenter.lng, radiusMeters || 120), newCenter);
+    }
+  };
+
+  // Place search (OpenStreetMap, no API key)
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState(null);
+
+  const handleSearch = async (e) => {
+    e?.preventDefault?.();
+    if (!searchQuery.trim()) return;
+    setSearching(true);
+    setSearchError(null);
+    try {
+      const results = await searchPlaces(searchQuery);
+      setSearchResults(results);
+      if (results.length === 0) setSearchError('No places found. Try a shorter name, e.g. "MMSU Batac".');
+    } catch (err) {
+      setSearchError(err.message);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handlePickSearchResult = (r) => {
+    setSearchResults([]);
+    setSearchQuery(r.name.split(',')[0]);
+    moveShapeTo(r.lat, r.lng);
+  };
+
   const handlePickCurrentLocation = () => {
     if (!('geolocation' in navigator)) {
       alert('Geolocation is not supported by your browser.');
@@ -750,31 +798,7 @@ export default function GeofenceMapPicker({
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const newCenter = { lat: Math.round(lat * 100000) / 100000, lng: Math.round(lng * 100000) / 100000 };
-
-        if (mapInstanceRef.current) {
-          mapInstanceRef.current.flyTo([lat, lng], 17);
-        }
-
-        setIsCustomCenter(true);
-
-        if (vertices.length >= 3) {
-          // Shift existing custom polygon to the GPS location without regenerating/destroying the shape!
-          const oldCenter = centerPoint;
-          const dLat = newCenter.lat - oldCenter.lat;
-          const dLng = newCenter.lng - oldCenter.lng;
-          const shifted = vertices.map(([vLat, vLng]) => [
-            Math.round((vLat + dLat) * 100000) / 100000,
-            Math.round((vLng + dLng) * 100000) / 100000
-          ]);
-          emitChanges(shifted, newCenter);
-        } else {
-          // If no polygon exists yet, spawn L-shape template
-          const lShape = generateLShapeAround(newCenter.lat, newCenter.lng, radiusMeters || 120);
-          emitChanges(lShape, newCenter);
-        }
+        moveShapeTo(pos.coords.latitude, pos.coords.longitude);
       },
       (err) => {
         alert('Could not retrieve current location: ' + err.message);
@@ -791,14 +815,14 @@ export default function GeofenceMapPicker({
       {/* Primary Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-indigo-500/20 text-indigo-400">
+          <div className="p-1.5 rounded-lg bg-brand-500/20 text-brand-700">
             <MapPin className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-xs font-bold text-white block">Interactive Geofence Canvas</span>
-            <span className="text-[10px] text-slate-400 font-mono">
+            <span className="text-xs font-bold text-gray-900 block">Interactive Geofence Canvas</span>
+            <span className="text-[10px] text-gray-600 font-mono">
               {vertices.length} Corners • Center: {centerPoint.lat.toFixed(4)}, {centerPoint.lng.toFixed(4)}
-              {isCustomCenter ? <span className="text-amber-400 font-bold ml-1.5">(Custom Pin 📍)</span> : <span className="text-indigo-400 ml-1.5">(Auto Centroid)</span>}
+              {isCustomCenter ? <span className="text-amber-700 font-bold ml-1.5">(Custom Pin 📍)</span> : <span className="text-brand-700 ml-1.5">(Auto Centroid)</span>}
             </span>
           </div>
         </div>
@@ -809,17 +833,17 @@ export default function GeofenceMapPicker({
           <button
             type="button"
             onClick={handleSnapToGeometricCentroid}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-700 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-brand-700 border border-gray-300 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
             title="Snap the Center Pin to the exact geometric middle of the polygon"
           >
-            <Crosshair className="w-3.5 h-3.5 text-indigo-400" />
+            <Crosshair className="w-3.5 h-3.5 text-brand-700" />
             <span>Auto-Center</span>
           </button>
 
           <button
             type="button"
             onClick={handlePickCurrentLocation}
-            className="px-2.5 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl bg-brand-500/20 hover:bg-brand-500/30 text-brand-700 border border-brand-500/30 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
             title="Snap to device GPS"
           >
             <Navigation className="w-3.5 h-3.5" />
@@ -829,17 +853,17 @@ export default function GeofenceMapPicker({
           <button
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-300 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
             title={isFullscreen ? 'Collapse Canvas' : 'Expand Fullscreen Canvas'}
           >
-            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5 text-indigo-400" />}
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5 text-brand-700" />}
             <span>{isFullscreen ? 'Collapse' : 'Expand'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowHelp(!showHelp)}
-            className="p-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 transition-colors"
+            className="p-1.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-gray-900 border border-gray-200 transition-colors"
             title="Toggle Guide"
           >
             <HelpCircle className="w-4 h-4" />
@@ -847,17 +871,61 @@ export default function GeofenceMapPicker({
         </div>
       </div>
 
+      {/* Place search */}
+      <div className="relative">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(e); }}
+              placeholder="Search a place, e.g. MMSU Batac Gymnasium"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleSearch}
+            disabled={searching || !searchQuery.trim()}
+            className="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+          >
+            {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            <span>Find</span>
+          </button>
+        </div>
+        {searchError && <p className="mt-1.5 text-xs text-rose-700">{searchError}</p>}
+        {searchResults.length > 0 && (
+          <ul className="absolute z-30 mt-1 w-full max-h-64 overflow-auto rounded-xl bg-white border border-gray-200 shadow-lg divide-y divide-gray-100">
+            {searchResults.map((r, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => handlePickSearchResult(r)}
+                  className="w-full text-left px-3 py-2.5 text-sm hover:bg-brand-50 cursor-pointer"
+                >
+                  <span className="font-semibold text-gray-900 block truncate">{r.name.split(',')[0]}</span>
+                  <span className="text-xs text-gray-500 block truncate">{r.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-1.5 text-[11px] text-gray-500">Picking a result moves the boundary there. Use the layer button on the map (top-right) to switch between Street and Satellite view.</p>
+      </div>
+
       {/* Building Footprint Templates & Center Drag Mode Switcher */}
-      <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between flex-wrap gap-2 text-xs">
+      <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between flex-wrap gap-2 text-xs">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-indigo-400" />
+          <span className="text-[10px] text-gray-600 font-bold uppercase tracking-wider flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-brand-700" />
             Templates:
           </span>
           <button
             type="button"
             onClick={handleSpawnLShape}
-            className="px-2.5 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 font-bold text-[11px] cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-brand-500/20 hover:bg-brand-500/30 text-brand-700 border border-brand-500/30 font-bold text-[11px] cursor-pointer"
             title="Spawn 6-point L-Shaped Building footprint"
           >
             🏛️ L-Shape (6 pts)
@@ -865,7 +933,7 @@ export default function GeofenceMapPicker({
           <button
             type="button"
             onClick={handleSpawnUShape}
-            className="px-2.5 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 font-bold text-[11px] cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 text-gold-700 border border-gold-500/30 font-bold text-[11px] cursor-pointer"
             title="Spawn 8-point U-Shaped Courtyard footprint"
           >
             🏛️ U-Shape (8 pts)
@@ -873,29 +941,29 @@ export default function GeofenceMapPicker({
           <button
             type="button"
             onClick={handleSpawnBox}
-            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-[11px] cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-bold text-[11px] cursor-pointer"
           >
             Square Box (4 pts)
           </button>
           <button
             type="button"
             onClick={handleSpawnHexagon}
-            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-[11px] cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 font-bold text-[11px] cursor-pointer"
           >
             Hexagon (6 pts)
           </button>
         </div>
 
         {/* Center Star Pin Drag Mode Switcher */}
-        <div className="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
-          <span className="text-[10px] text-slate-400 font-bold px-1 uppercase">Star (★) Drag:</span>
+        <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-xl border border-gray-200">
+          <span className="text-[10px] text-gray-600 font-bold px-1 uppercase">Star (★) Drag:</span>
           <button
             type="button"
             onClick={() => setDragMode('center_only')}
             className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
               dragMode === 'center_only'
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-amber-500 text-gray-900 shadow-md shadow-amber-500/15'
+                : 'text-gray-600 hover:text-gray-900'
             }`}
             title="Dragging the star moves ONLY the center pin without moving building corners"
           >
@@ -906,8 +974,8 @@ export default function GeofenceMapPicker({
             onClick={() => setDragMode('entire_shape')}
             className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
               dragMode === 'entire_shape'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-brand-600 text-white shadow-md shadow-brand-600/15'
+                : 'text-gray-600 hover:text-gray-900'
             }`}
             title="Dragging the star moves all building corners together across the map"
           >
@@ -917,14 +985,14 @@ export default function GeofenceMapPicker({
       </div>
 
       {/* Transform Bar (Scale & Rotate) */}
-      <div className="px-3 py-1.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-center justify-between text-xs flex-wrap gap-2">
+      <div className="px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between text-xs flex-wrap gap-2">
         <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Transform:</span>
+          <span className="text-[10px] text-gray-600 font-bold uppercase tracking-wider">Transform:</span>
           <button
             type="button"
             onClick={() => handleScaleShape(1.1)}
             disabled={vertices.length < 3}
-            className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-bold disabled:opacity-40"
+            className="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 text-[10px] font-bold disabled:opacity-40"
             title="Scale larger (+10%)"
           >
             Scale +10%
@@ -933,7 +1001,7 @@ export default function GeofenceMapPicker({
             type="button"
             onClick={() => handleScaleShape(0.9)}
             disabled={vertices.length < 3}
-            className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-bold disabled:opacity-40"
+            className="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 text-[10px] font-bold disabled:opacity-40"
             title="Scale smaller (-10%)"
           >
             Scale -10%
@@ -942,7 +1010,7 @@ export default function GeofenceMapPicker({
             type="button"
             onClick={() => handleRotateShape(-15)}
             disabled={vertices.length < 3}
-            className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 disabled:opacity-40"
+            className="p-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 disabled:opacity-40"
             title="Rotate 15° Left"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -951,7 +1019,7 @@ export default function GeofenceMapPicker({
             type="button"
             onClick={() => handleRotateShape(15)}
             disabled={vertices.length < 3}
-            className="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 disabled:opacity-40"
+            className="p-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 disabled:opacity-40"
             title="Rotate 15° Right"
           >
             <RotateCw className="w-3.5 h-3.5" />
@@ -962,7 +1030,7 @@ export default function GeofenceMapPicker({
           type="button"
           onClick={handleClearPolygon}
           disabled={vertices.length === 0}
-          className="px-2 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 text-[10px] font-bold disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+          className="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 border border-rose-500/30 text-[10px] font-bold disabled:opacity-40 flex items-center gap-1 cursor-pointer"
           title="Clear all corners"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -972,15 +1040,15 @@ export default function GeofenceMapPicker({
 
       {/* Guide Banner */}
       {showHelp && (
-        <div className="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-[11px] text-slate-300 space-y-1 animate-in fade-in">
-          <div className="font-bold text-indigo-300 flex items-center gap-1.5">
+        <div className="p-3 rounded-xl bg-brand-50 border border-brand-500/30 text-[11px] text-gray-700 space-y-1 animate-in fade-in">
+          <div className="font-bold text-brand-700 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> Venue Center & Boundary Guide:
           </div>
-          <ul className="list-disc pl-4 space-y-0.5 text-slate-400">
-            <li><strong className="text-amber-400">Move Center Pin (★):</strong> Drag the Gold Star to place the venue center exactly over the stage, podium, or main entrance gate. Your custom center stays locked even when reshaping corners!</li>
-            <li><strong className="text-indigo-300">Auto-Center Button:</strong> Click "Auto-Center" to snap the center star back to the exact geometric center of the shape.</li>
-            <li><strong className="text-white">Carve In-Between Corners:</strong> Click or drag any dashed <strong className="text-indigo-400">(+) midpoint handle</strong> to split any wall into an L-shape.</li>
-            <li><strong className="text-white">Delete Corner:</strong> Tap any corner pin and click "🗑️ Delete Corner".</li>
+          <ul className="list-disc pl-4 space-y-0.5 text-gray-600">
+            <li><strong className="text-amber-700">Move Center Pin (★):</strong> Drag the Gold Star to place the venue center exactly over the stage, podium, or main entrance gate. Your custom center stays locked even when reshaping corners!</li>
+            <li><strong className="text-brand-700">Auto-Center Button:</strong> Click "Auto-Center" to snap the center star back to the exact geometric center of the shape.</li>
+            <li><strong className="text-gray-900">Carve In-Between Corners:</strong> Click or drag any dashed <strong className="text-brand-700">(+) midpoint handle</strong> to split any wall into an L-shape.</li>
+            <li><strong className="text-gray-900">Delete Corner:</strong> Tap any corner pin and click "🗑️ Delete Corner".</li>
           </ul>
         </div>
       )}
@@ -990,31 +1058,31 @@ export default function GeofenceMapPicker({
         <div
           ref={mapContainerRef}
           style={{ height: isFullscreen ? '500px' : '300px' }}
-          className="w-full rounded-2xl border border-slate-800 shadow-2xl z-10 overflow-hidden transition-all duration-300"
+          className="w-full rounded-2xl border border-gray-200 shadow-2xl z-10 overflow-hidden transition-all duration-300"
         />
 
         {/* Floating Tip Overlay */}
-        <div className="absolute bottom-2 left-2 z-20 glass-panel px-2.5 py-1 rounded-lg border border-slate-700/80 text-[10px] text-slate-300 backdrop-blur-md flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <div className="absolute bottom-2 left-2 z-20 glass-panel px-2.5 py-1 rounded-lg border border-gray-300 text-[10px] text-gray-700 backdrop-blur-md flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
           <span>Gold Star (★) is Center Pin • Drag corners to reshape</span>
         </div>
       </div>
 
       {/* Statistics Strip */}
-      <div className="grid grid-cols-3 gap-2 text-center text-xs bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+      <div className="grid grid-cols-3 gap-2 text-center text-xs bg-gray-100 p-2.5 rounded-xl border border-gray-200">
         <div>
-          <span className="text-[10px] text-slate-500 uppercase block font-medium">Boundary Shape</span>
-          <span className="font-bold text-white font-mono">{vertices.length} Corners</span>
+          <span className="text-[10px] text-gray-500 uppercase block font-medium">Boundary Shape</span>
+          <span className="font-bold text-gray-900 font-mono">{vertices.length} Corners</span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase block font-medium">Venue Center Pin</span>
-          <span className="font-mono text-amber-300 text-[11px]">
+          <span className="text-[10px] text-gray-500 uppercase block font-medium">Venue Center Pin</span>
+          <span className="font-mono text-amber-700 text-[11px]">
             {centerPoint.lat.toFixed(4)}, {centerPoint.lng.toFixed(4)}
           </span>
         </div>
         <div>
-          <span className="text-[10px] text-slate-500 uppercase block font-medium">Bounding Sphere</span>
-          <span className="font-bold text-purple-400 font-mono">~{maxRadius}m</span>
+          <span className="text-[10px] text-gray-500 uppercase block font-medium">Bounding Sphere</span>
+          <span className="font-bold text-gold-700 font-mono">~{maxRadius}m</span>
         </div>
       </div>
 
